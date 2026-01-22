@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garantili Şifre Üretici</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        h2 { color: #2c3e50; margin-bottom: 10px; }
+        p { color: #7f8c8d; font-size: 0.85rem; margin-bottom: 20px; }
+
+        .result-box {
+            background: #2c3e50;
+            color: #2ecc71;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            word-break: break-all;
+            min-height: 30px;
+            letter-spacing: 2px;
+        }
+
+        .info-list {
+            text-align: left;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #34495e;
+            line-height: 1.6;
+        }
+
+        .input-label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3498db;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 10px;
+        }
+
+        button:hover { background: #2980b9; transform: translateY(-2px); }
+
+        .copy-btn { background: #95a5a6; font-size: 0.9rem; }
+        .copy-btn:hover { background: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Güvenli Şifre</h2>
+    <p>Askeri standartlarda koruma</p>
+    
+    <div class="result-box" id="passwordDisplay">********</div>
+
+    <div class="info-list">
+        <strong>Şifre Kuralları (Otomatik):</strong><br>
+        ✅ En az 8 Karakter<br>
+        ✅ En az 2 Rakam<br>
+        ✅ En az 1 Özel Sembol (!@#$..)<br>
+        ✅ Büyük ve Küçük Harf Karışık
+    </div>
+
+    <label class="input-label">Şifre Uzunluğu:</label>
+    <input type="number" id="length" min="8" max="32" value="12">
+
+    <button onclick="generateSecurePassword()">GÜVENLİ ŞİFRE ÜRET</button>
+    <button class="copy-btn" onclick="copyPassword()">Sonucu Kopyala</button>
+</div>
+
+<script>
+    function generateSecurePassword() {
+        // Kullanıcının seçtiği uzunluğu al
+        let length = parseInt(document.getElementById('length').value);
+        
+        // Güvenlik: Eğer kullanıcı 8'den küçük girerse otomatik 8 yap
+        if (isNaN(length) || length < 8) {
+            length = 8;
+            document.getElementById('length').value = 8;
+        }
+
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const numbers = "0123456789";
+        const symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+        // 1. Şifreyi dizi olarak başlat
+        let password = [];
+
+        // 2. Zorunlu karakterleri ekle (Toplam 5 karakter)
+        password.push(upper[Math.floor(Math.random() * upper.length)]); 
+        password.push(lower[Math.floor(Math.random() * lower.length)]); 
+        password.push(symbols[Math.floor(Math.random() * symbols.length)]); 
+        password.push(numbers[Math.floor(Math.random() * numbers.length)]); 
+        password.push(numbers[Math.floor(Math.random() * numbers.length)]); 
+
+        // 3. Kalan boşluğu rastgele doldur
+        const allChars = upper + lower + numbers + symbols;
+        const currentLength = password.length; // Şu an 5
+
+        for (let i = 0; i < (length - currentLength); i++) {
+            password.push(allChars[Math.floor(Math.random() * allChars.length)]);
+        }
+
+        // 4. Şifreyi karıştır (Zorunlu karakterler dağılsın)
+        for (let i = password.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [password[i], password[j]] = [password[j], password[i]];
+        }
+
+        // 5. Ekrana yazdır
+        document.getElementById('passwordDisplay').innerText = password.join('');
+    }
+
+    function copyPassword() {
+        const password = document.getElementById('passwordDisplay').innerText;
+        if (password === "********") return;
+        
+        navigator.clipboard.writeText(password);
+        alert("Güvenli şifre kopyalandı!");
+    }
+</script>
+
+</body>
+</html>
